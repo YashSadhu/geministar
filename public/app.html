@@ -1781,6 +1781,49 @@ body[data-view="loaded"] .batchbar {
 }
 
 /* --------------------------------------------------------------------------
+   10b. Advanced controls — desktop side panel
+   On wide screens the sheet docks to the right edge and the stage shifts
+   left, so the image stays fully visible while settings are adjusted.
+   The scrim is disabled on desktop so the canvas stays interactive
+   (brush painting works while the panel is open). Mobile keeps the
+   original bottom-sheet behaviour below 861px.
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 861px) {
+  .layer {
+    transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease),
+                visibility var(--slow), padding-right var(--slow) var(--ease);
+  }
+  body.sheet-open .layer { padding-right: 434px; }
+
+  body.sheet-open .scrim {
+    opacity: 0;
+    pointer-events: none;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .sheet {
+    top: calc(var(--top-h) + 12px);
+    right: 14px;
+    bottom: 14px;
+    left: auto;
+    width: min(406px, calc(100vw - 2 * var(--gutter)));
+    max-height: none;
+    border-radius: var(--r-2xl);
+    transform: translateX(calc(100% + 40px));
+  }
+  body.sheet-open .sheet { transform: translateX(0); }
+
+  .sheet__grab { display: none; }
+  .sheet__head { padding: 14px 18px 12px; }
+  .sheet__body { grid-template-columns: minmax(0, 1fr); padding: 4px 16px 18px; gap: 12px; }
+  .card--wide { grid-column: auto; }
+  .card { padding: 13px; gap: 11px; }
+}
+
+/* --------------------------------------------------------------------------
    11. Motion preferences
    -------------------------------------------------------------------------- */
 
