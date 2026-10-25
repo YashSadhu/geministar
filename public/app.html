@@ -4199,6 +4199,9 @@ body[data-view="loaded"] .batchbar {
     body.classList.toggle('sheet-open', open);
     advancedTgl.setAttribute('aria-expanded', String(open));
     sheet.setAttribute('aria-hidden', String(!open));
+    // The desktop side panel shifts the stage — let the layout settle, then
+    // re-fit / re-aim the canvas and 4x loupe if one is active.
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 420);
   }
   advancedTgl.addEventListener('click', () => setSheet(!body.classList.contains('sheet-open')));
   sheetClose.addEventListener('click', () => setSheet(false));
