@@ -1795,6 +1795,10 @@ body[data-view="loaded"] .batchbar {
                 visibility var(--slow), padding-right var(--slow) var(--ease);
   }
   body.sheet-open .layer { padding-right: 434px; }
+  /* Canvas max-width is viewport-based, so it must shrink with the stage. */
+  body.sheet-open #displayCanvas {
+    max-width: calc(100vw - 434px - 2 * var(--gutter) - 20px);
+  }
 
   body.sheet-open .scrim {
     opacity: 0;
