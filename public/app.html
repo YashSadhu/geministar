@@ -1554,6 +1554,52 @@ body[data-view="loaded"] .batchbar {
 .dockbtn--zip:hover {
   background: rgba(201, 194, 180, 0.25);
 }
+
+/* Export popover menu */
+.exportwrap { position: relative; display: inline-flex; }
+.exportwrap__chev { width: 12px !important; height: 12px !important; margin-left: -2px; opacity: 0.85; transition: transform var(--fast) var(--ease); }
+.exportwrap.open .exportwrap__chev { transform: rotate(180deg); }
+.exportmenu {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  right: 0;
+  min-width: 288px;
+  padding: 8px;
+  border-radius: var(--r-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 70;
+  transform-origin: bottom right;
+  animation: exportmenu-in 0.16s var(--ease);
+  box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+@keyframes exportmenu-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.exportmenu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: calc(var(--r-md) - 2px);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+.exportmenu__item:hover, .exportmenu__item:focus-visible { background: rgba(255, 255, 255, 0.08); outline: none; }
+.exportmenu__item svg { width: 18px; height: 18px; flex: none; color: var(--fg-muted); }
+.exportmenu__item--accent svg { color: var(--accent-hi); }
+.exportmenu__t { display: block; font-size: 13.5px; font-weight: 550; letter-spacing: -0.01em; }
+.exportmenu__s { display: block; font-size: 11.5px; color: var(--fg-muted); margin-top: 2px; }
+.exportmenu__sep { height: 1px; margin: 5px 8px; background: rgba(255, 255, 255, 0.09); }
+@media (max-width: 860px) {
+  .exportmenu { min-width: 252px; bottom: calc(100% + 10px); }
+}
 /* --------------------------------------------------------------------------
    10. Responsive & Mobile Touch Optimization
    -------------------------------------------------------------------------- */
@@ -1851,8 +1897,9 @@ body[data-view="loaded"] .batchbar {
 <header class="topbar">
   <div class="brand">
     <span class="brand__mark" aria-hidden="true">
-      <svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-        <path d="M12 2.6c.62 4.9 3.3 7.55 8.2 8.17-4.9.62-7.58 3.27-8.2 8.17-.62-4.9-3.3-7.55-8.2-8.17 4.9-.62 7.58-3.27 8.2-8.17Z"/>
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M10.8 2.9c.55 4.4 2.97 6.8 7.35 7.35-4.38.55-6.8 2.94-7.35 7.35-.55-4.4-2.97-6.8-7.35-7.35 4.38-.55 6.8-2.94 7.35-7.35Z"/>
+        <path d="M15.1 20.1l2.75-2.75 2.75 2.75"/>
       </svg>
     </span>
     <span class="brand__name">Sparkless</span>
@@ -1897,7 +1944,8 @@ body[data-view="loaded"] .batchbar {
     <div class="empty__inner">
       <span class="empty__mark" aria-hidden="true">
         <svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-          <path d="M12 2.6c.62 4.9 3.3 7.55 8.2 8.17-4.9.62-7.58 3.27-8.2 8.17-.62-4.9-3.3-7.55-8.2-8.17 4.9-.62 7.58-3.27 8.2-8.17Z"/>
+          <path d="M10.8 2.9c.55 4.4 2.97 6.8 7.35 7.35-4.38.55-6.8 2.94-7.35 7.35-.55-4.4-2.97-6.8-7.35-7.35 4.38-.55 6.8-2.94 7.35-7.35Z"/>
+          <path d="M15.1 20.1l2.75-2.75 2.75 2.75"/>
         </svg>
       </span>
 
@@ -1913,8 +1961,8 @@ body[data-view="loaded"] .batchbar {
           </svg>
         </span>
         <p class="dropcard__t" id="dropCardTitle">Drop Gemini images here (single or bulk)</p>
-        <p class="dropcard__s" id="dropCardSub">or <button class="linkbtn" id="browseBtn" type="button">choose a file</button> · paste with <span class="mono">Ctrl/⌘+V</span></p>
-        <p class="dropcard__meta">1K &amp; 2K Native PNG · JPEG · WebP — Bulk import &amp; ZIP export, 100% offline</p>
+        <p class="dropcard__s" id="dropCardSub">or <button class="linkbtn" id="browseBtn" type="button">choose a file</button> · <button class="linkbtn" id="browseFolderBtn" type="button">choose a folder</button> · paste with <span class="mono">Ctrl/⌘+V</span></p>
+        <p class="dropcard__meta">1K &amp; 2K Native PNG · JPEG · WebP — files, folders &amp; ZIP import · bulk export · 100% offline</p>
       </div>
 
       <div class="seo-pills" aria-label="Key capabilities">
