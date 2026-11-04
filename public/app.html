@@ -1554,6 +1554,52 @@ body[data-view="loaded"] .batchbar {
 .dockbtn--zip:hover {
   background: rgba(201, 194, 180, 0.25);
 }
+
+/* Export popover menu */
+.exportwrap { position: relative; display: inline-flex; }
+.exportwrap__chev { width: 12px !important; height: 12px !important; margin-left: -2px; opacity: 0.85; transition: transform var(--fast) var(--ease); }
+.exportwrap.open .exportwrap__chev { transform: rotate(180deg); }
+.exportmenu {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  right: 0;
+  min-width: 288px;
+  padding: 8px;
+  border-radius: var(--r-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 70;
+  transform-origin: bottom right;
+  animation: exportmenu-in 0.16s var(--ease);
+  box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+@keyframes exportmenu-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.exportmenu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: calc(var(--r-md) - 2px);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+.exportmenu__item:hover, .exportmenu__item:focus-visible { background: rgba(255, 255, 255, 0.08); outline: none; }
+.exportmenu__item svg { width: 18px; height: 18px; flex: none; color: var(--fg-muted); }
+.exportmenu__item--accent svg { color: var(--accent-hi); }
+.exportmenu__t { display: block; font-size: 13.5px; font-weight: 550; letter-spacing: -0.01em; }
+.exportmenu__s { display: block; font-size: 11.5px; color: var(--fg-muted); margin-top: 2px; }
+.exportmenu__sep { height: 1px; margin: 5px 8px; background: rgba(255, 255, 255, 0.09); }
+@media (max-width: 860px) {
+  .exportmenu { min-width: 252px; bottom: calc(100% + 10px); }
+}
 /* --------------------------------------------------------------------------
    10. Responsive & Mobile Touch Optimization
    -------------------------------------------------------------------------- */
@@ -1851,8 +1897,9 @@ body[data-view="loaded"] .batchbar {
 <header class="topbar">
   <div class="brand">
     <span class="brand__mark" aria-hidden="true">
-      <svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-        <path d="M12 2.6c.62 4.9 3.3 7.55 8.2 8.17-4.9.62-7.58 3.27-8.2 8.17-.62-4.9-3.3-7.55-8.2-8.17 4.9-.62 7.58-3.27 8.2-8.17Z"/>
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M10.8 2.9c.55 4.4 2.97 6.8 7.35 7.35-4.38.55-6.8 2.94-7.35 7.35-.55-4.4-2.97-6.8-7.35-7.35 4.38-.55 6.8-2.94 7.35-7.35Z"/>
+        <path d="M15.1 20.1l2.75-2.75 2.75 2.75"/>
       </svg>
     </span>
     <span class="brand__name">Sparkless</span>
@@ -1897,7 +1944,8 @@ body[data-view="loaded"] .batchbar {
     <div class="empty__inner">
       <span class="empty__mark" aria-hidden="true">
         <svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-          <path d="M12 2.6c.62 4.9 3.3 7.55 8.2 8.17-4.9.62-7.58 3.27-8.2 8.17-.62-4.9-3.3-7.55-8.2-8.17 4.9-.62 7.58-3.27 8.2-8.17Z"/>
+          <path d="M10.8 2.9c.55 4.4 2.97 6.8 7.35 7.35-4.38.55-6.8 2.94-7.35 7.35-.55-4.4-2.97-6.8-7.35-7.35 4.38-.55 6.8-2.94 7.35-7.35Z"/>
+          <path d="M15.1 20.1l2.75-2.75 2.75 2.75"/>
         </svg>
       </span>
 
@@ -1913,8 +1961,8 @@ body[data-view="loaded"] .batchbar {
           </svg>
         </span>
         <p class="dropcard__t" id="dropCardTitle">Drop Gemini images here (single or bulk)</p>
-        <p class="dropcard__s" id="dropCardSub">or <button class="linkbtn" id="browseBtn" type="button">choose a file</button> · paste with <span class="mono">Ctrl/⌘+V</span></p>
-        <p class="dropcard__meta">1K &amp; 2K Native PNG · JPEG · WebP — Bulk import &amp; ZIP export, 100% offline</p>
+        <p class="dropcard__s" id="dropCardSub">or <button class="linkbtn" id="browseBtn" type="button">choose a file</button> · <button class="linkbtn" id="browseFolderBtn" type="button">choose a folder</button> · paste with <span class="mono">Ctrl/⌘+V</span></p>
+        <p class="dropcard__meta">1K &amp; 2K Native PNG · JPEG · WebP — files, folders &amp; ZIP import · bulk export · 100% offline</p>
       </div>
 
       <div class="seo-pills" aria-label="Key capabilities">
@@ -1929,7 +1977,8 @@ body[data-view="loaded"] .batchbar {
 
 <!-- ==================== Batch Filmstrip Bar ==================== -->
 <div class="batchbar" id="batchBar" aria-label="Batch image queue">
-  <input id="addMoreInput" type="file" multiple accept="image/png,image/jpeg,image/webp" class="hidden" />
+  <input id="addMoreInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.zip" class="hidden" />
+  <input id="folderInput" type="file" multiple webkitdirectory class="hidden" />
   <div class="batchbar__nav">
     <button id="batchPrevBtn" class="batchnavbtn" type="button" aria-label="Previous image in batch" title="Previous image (Left Arrow)">‹</button>
     <span id="batchCounter" class="batchbar__count">1 / 1</span>
@@ -1949,7 +1998,37 @@ body[data-view="loaded"] .batchbar {
 
 <!-- ==================== Dock ==================== -->
 <div class="dock" id="dock">
-  <input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp" class="hidden" />
+  <input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.zip" class="hidden" />
+
+  <div class="exportwrap" id="exportWrap">
+    <button id="exportMenuBtn" type="button" class="dockbtn dockbtn--primary" aria-haspopup="true" aria-expanded="false" aria-controls="exportMenu" title="Export restored image(s)" aria-label="Export — current PNG, separate PNGs, or one ZIP archive">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/>
+        <path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>
+      </svg>
+      <span>Export</span>
+      <svg class="exportwrap__chev" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 14l6-6 6 6"/>
+      </svg>
+    </button>
+    <div class="exportmenu glass" id="exportMenu" role="menu" aria-label="Export options" hidden>
+      <button id="exportCurrentBtn" type="button" class="exportmenu__item" role="menuitem">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
+        <span><span class="exportmenu__t">Current image — PNG</span><span class="exportmenu__s">Lossless download of the image on screen</span></span>
+      </button>
+      <button id="exportSepItem" type="button" class="exportmenu__item hidden" role="menuitem">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h9a3 3 0 0 0 3-3V8"/></svg>
+        <span><span class="exportmenu__t" id="exportSepLabel">All images — separate PNGs</span><span class="exportmenu__s">Each image downloads as its own file</span></span>
+      </button>
+      <button id="exportZipItem" type="button" class="exportmenu__item exportmenu__item--accent hidden" role="menuitem">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+        <span><span class="exportmenu__t" id="exportZipItemLabel">All images — one ZIP</span><span class="exportmenu__s">Folder paths preserved, ready to share</span></span>
+      </button>
+    </div>
+  </div>
+
+  <button id="exportZipBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
+  <button id="exportBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
 
   <label for="fileInput" class="dockbtn" role="button" tabindex="0" title="Load new image or batch" aria-label="Replace — load a new image or batch">
     <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -1968,22 +2047,6 @@ body[data-view="loaded"] .batchbar {
 
   <span class="dock__sep" aria-hidden="true"></span>
 
-  <button id="exportBtn" type="button" class="dockbtn dockbtn--primary" title="Download current restored image as lossless PNG" aria-label="Download PNG — the current restored image, lossless">
-    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-      <path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/>
-      <path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>
-    </svg>
-    <span><i class="u-dl-verb">Download </i>PNG</span>
-  </button>
-
-  <button id="exportZipBtn" type="button" class="dockbtn dockbtn--zip hidden" title="Download all restored images in batch as a single ZIP archive" aria-label="Download ZIP — all restored images as one archive">
-    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-      <polyline points="7 10 12 15 17 10"/>
-      <line x1="12" y1="15" x2="12" y2="3"/>
-    </svg>
-    <span id="exportZipLabel"><i class="u-dl-verb">Download </i>ZIP (2)</span>
-  </button>
 </div>
 
 <!-- ==================== Advanced sheet ==================== -->
@@ -3184,6 +3247,14 @@ body[data-view="loaded"] .batchbar {
       const clearBatchBtn = document.getElementById('clearBatchBtn');
       const exportZipBtn = document.getElementById('exportZipBtn');
       const exportZipLabel = document.getElementById('exportZipLabel');
+      const exportMenuBtn = document.getElementById('exportMenuBtn');
+      const exportMenu = document.getElementById('exportMenu');
+      const exportWrap = document.getElementById('exportWrap');
+      const exportCurrentBtn = document.getElementById('exportCurrentBtn');
+      const exportSepItem = document.getElementById('exportSepItem');
+      const exportZipItem = document.getElementById('exportZipItem');
+      const exportSepLabel = document.getElementById('exportSepLabel');
+      const exportZipItemLabel = document.getElementById('exportZipItemLabel');
       const applyBatchSettingsBtn = document.getElementById('applyBatchSettingsBtn');
       const exportBatchPngsBtn = document.getElementById('exportBatchPngsBtn');
 
@@ -3323,6 +3394,8 @@ body[data-view="loaded"] .batchbar {
           batchCounter.textContent = '0 / 0';
           batchStrip.innerHTML = '';
           exportZipBtn.classList.add('hidden');
+          exportSepItem.classList.add('hidden');
+          exportZipItem.classList.add('hidden');
           clearBatchBtn.classList.add('hidden');
           return;
         }
@@ -3333,11 +3406,14 @@ body[data-view="loaded"] .batchbar {
 
         document.body.classList.toggle('has-multi-batch', total > 1);
         if (total > 1) {
-          exportZipBtn.classList.remove('hidden');
-          exportZipLabel.innerHTML = `<i class="u-dl-verb">Download </i>ZIP (${total})`;
+          exportSepItem.classList.remove('hidden');
+          exportZipItem.classList.remove('hidden');
+          exportSepLabel.textContent = `All images — separate PNGs (${total})`;
+          exportZipItemLabel.textContent = `All images — one ZIP (${total})`;
           clearBatchBtn.classList.remove('hidden');
         } else {
-          exportZipBtn.classList.add('hidden');
+          exportSepItem.classList.add('hidden');
+          exportZipItem.classList.add('hidden');
           clearBatchBtn.classList.add('hidden');
         }
 
@@ -3917,14 +3993,24 @@ body[data-view="loaded"] .batchbar {
 
       fileInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files.length > 0) {
-          loadUserImageFiles(e.target.files, false);
+          handleIncomingFiles(e.target.files, false);
           e.target.value = '';
         }
       });
 
       addMoreInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files.length > 0) {
-          loadUserImageFiles(e.target.files, true);
+          handleIncomingFiles(e.target.files, true);
+          e.target.value = '';
+        }
+      });
+
+      const folderInput = document.getElementById('folderInput');
+      const browseFolderBtn = document.getElementById('browseFolderBtn');
+      if (browseFolderBtn) browseFolderBtn.addEventListener('click', (e) => { e.stopPropagation(); folderInput.click(); });
+      folderInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          handleIncomingFiles(e.target.files, false);
           e.target.value = '';
         }
       });
@@ -3970,9 +4056,9 @@ body[data-view="loaded"] .batchbar {
       dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         dragOverlay.classList.add('hidden');
-        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        if (e.dataTransfer && ((e.dataTransfer.files && e.dataTransfer.files.length > 0) || (e.dataTransfer.items && e.dataTransfer.items.length > 0))) {
           const append = document.body.dataset.view === 'loaded' && batchItems.length > 0;
-          loadUserImageFiles(e.dataTransfer.files, append);
+          handleIncomingFiles(filesFromDataTransferSync(e.dataTransfer), append);
         }
       });
 
@@ -4011,18 +4097,38 @@ body[data-view="loaded"] .batchbar {
         }, 'image/png');
       });
 
+      // Shared top-level folder for batch items that carry a relative path
+      // (folder or ZIP import) — keeps the exported archive structured.
+      function commonExportDir(items) {
+        const dirs = items.map((it) => {
+          const rp = String(it.relPath || '');
+          const i = rp.lastIndexOf('/');
+          return i > 0 ? rp.slice(0, i + 1) : '';
+        });
+        if (!dirs.length || dirs.some((d) => !d)) return '';
+        let prefix = dirs[0];
+        for (const d of dirs) {
+          while (prefix && !d.startsWith(prefix)) {
+            const cut = prefix.lastIndexOf('/', prefix.length - 2);
+            prefix = cut > 0 ? prefix.slice(0, cut + 1) : '';
+          }
+        }
+        return prefix;
+      }
+
       exportZipBtn.addEventListener('click', async () => {
         if (batchItems.length === 0) return;
         saveActiveBatchState();
         showToast(`Packing ${batchItems.length} lossless PNGs into ZIP archive…`);
         const entries = [];
         const usedNames = new Set();
+        const dirPrefix = commonExportDir(batchItems);
         for (let i = 0; i < batchItems.length; i++) {
           const it = batchItems[i];
-          let name = `${it.baseName}_sparkless.png`;
+          let name = `${dirPrefix}${it.baseName}_sparkless.png`;
           let counter = 2;
           while (usedNames.has(name)) {
-            name = `${it.baseName}_sparkless_${counter++}.png`;
+            name = `${dirPrefix}${it.baseName}_sparkless_${counter++}.png`;
           }
           usedNames.add(name);
           const u8 = await canvasToUint8Png(it.outCanvas);
