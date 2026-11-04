@@ -1977,7 +1977,8 @@ body[data-view="loaded"] .batchbar {
 
 <!-- ==================== Batch Filmstrip Bar ==================== -->
 <div class="batchbar" id="batchBar" aria-label="Batch image queue">
-  <input id="addMoreInput" type="file" multiple accept="image/png,image/jpeg,image/webp" class="hidden" />
+  <input id="addMoreInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.zip" class="hidden" />
+  <input id="folderInput" type="file" multiple webkitdirectory class="hidden" />
   <div class="batchbar__nav">
     <button id="batchPrevBtn" class="batchnavbtn" type="button" aria-label="Previous image in batch" title="Previous image (Left Arrow)">‹</button>
     <span id="batchCounter" class="batchbar__count">1 / 1</span>
@@ -1997,7 +1998,36 @@ body[data-view="loaded"] .batchbar {
 
 <!-- ==================== Dock ==================== -->
 <div class="dock" id="dock">
-  <input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp" class="hidden" />
+  <input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.zip" class="hidden" />
+
+  <div class="exportwrap" id="exportWrap">
+    <button id="exportMenuBtn" type="button" class="dockbtn dockbtn--primary" aria-haspopup="true" aria-expanded="false" aria-controls="exportMenu" title="Export restored image(s)" aria-label="Export — current PNG, separate PNGs, or one ZIP archive">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/>
+        <path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>
+      </svg>
+      <span>Export</span>
+      <svg class="exportwrap__chev" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 14l6-6 6 6"/>
+      </svg>
+    </button>
+    <div class="exportmenu glass" id="exportMenu" role="menu" aria-label="Export options" hidden>
+      <button id="exportCurrentBtn" type="button" class="exportmenu__item" role="menuitem">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
+        <span><span class="exportmenu__t">Current image — PNG</span><span class="exportmenu__s">Lossless download of the image on screen</span></span>
+      </button>
+      <button id="exportSepItem" type="button" class="exportmenu__item hidden" role="menuitem">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h9a3 3 0 0 0 3-3V8"/></svg>
+        <span><span class="exportmenu__t" id="exportSepLabel">All images — separate PNGs</span><span class="exportmenu__s">Each image downloads as its own file</span></span>
+      </button>
+      <button id="exportZipItem" type="button" class="exportmenu__item exportmenu__item--accent hidden" role="menuitem">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+        <span><span class="exportmenu__t" id="exportZipItemLabel">All images — one ZIP</span><span class="exportmenu__s">Folder paths preserved, ready to share</span></span>
+      </button>
+    </div>
+  </div>
+
+  <button id="exportZipBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
 
   <label for="fileInput" class="dockbtn" role="button" tabindex="0" title="Load new image or batch" aria-label="Replace — load a new image or batch">
     <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -2016,22 +2046,6 @@ body[data-view="loaded"] .batchbar {
 
   <span class="dock__sep" aria-hidden="true"></span>
 
-  <button id="exportBtn" type="button" class="dockbtn dockbtn--primary" title="Download current restored image as lossless PNG" aria-label="Download PNG — the current restored image, lossless">
-    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-      <path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/>
-      <path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>
-    </svg>
-    <span><i class="u-dl-verb">Download </i>PNG</span>
-  </button>
-
-  <button id="exportZipBtn" type="button" class="dockbtn dockbtn--zip hidden" title="Download all restored images in batch as a single ZIP archive" aria-label="Download ZIP — all restored images as one archive">
-    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-      <polyline points="7 10 12 15 17 10"/>
-      <line x1="12" y1="15" x2="12" y2="3"/>
-    </svg>
-    <span id="exportZipLabel"><i class="u-dl-verb">Download </i>ZIP (2)</span>
-  </button>
 </div>
 
 <!-- ==================== Advanced sheet ==================== -->
