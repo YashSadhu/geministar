@@ -3993,14 +3993,24 @@ body[data-view="loaded"] .batchbar {
 
       fileInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files.length > 0) {
-          loadUserImageFiles(e.target.files, false);
+          handleIncomingFiles(e.target.files, false);
           e.target.value = '';
         }
       });
 
       addMoreInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files.length > 0) {
-          loadUserImageFiles(e.target.files, true);
+          handleIncomingFiles(e.target.files, true);
+          e.target.value = '';
+        }
+      });
+
+      const folderInput = document.getElementById('folderInput');
+      const browseFolderBtn = document.getElementById('browseFolderBtn');
+      if (browseFolderBtn) browseFolderBtn.addEventListener('click', (e) => { e.stopPropagation(); folderInput.click(); });
+      folderInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          handleIncomingFiles(e.target.files, false);
           e.target.value = '';
         }
       });
@@ -4046,9 +4056,9 @@ body[data-view="loaded"] .batchbar {
       dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         dragOverlay.classList.add('hidden');
-        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        if (e.dataTransfer && ((e.dataTransfer.files && e.dataTransfer.files.length > 0) || (e.dataTransfer.items && e.dataTransfer.items.length > 0))) {
           const append = document.body.dataset.view === 'loaded' && batchItems.length > 0;
-          loadUserImageFiles(e.dataTransfer.files, append);
+          handleIncomingFiles(filesFromDataTransferSync(e.dataTransfer), append);
         }
       });
 
