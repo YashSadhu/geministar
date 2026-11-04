@@ -2028,6 +2028,7 @@ body[data-view="loaded"] .batchbar {
   </div>
 
   <button id="exportZipBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
+  <button id="exportBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
 
   <label for="fileInput" class="dockbtn" role="button" tabindex="0" title="Load new image or batch" aria-label="Replace — load a new image or batch">
     <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -3246,6 +3247,14 @@ body[data-view="loaded"] .batchbar {
       const clearBatchBtn = document.getElementById('clearBatchBtn');
       const exportZipBtn = document.getElementById('exportZipBtn');
       const exportZipLabel = document.getElementById('exportZipLabel');
+      const exportMenuBtn = document.getElementById('exportMenuBtn');
+      const exportMenu = document.getElementById('exportMenu');
+      const exportWrap = document.getElementById('exportWrap');
+      const exportCurrentBtn = document.getElementById('exportCurrentBtn');
+      const exportSepItem = document.getElementById('exportSepItem');
+      const exportZipItem = document.getElementById('exportZipItem');
+      const exportSepLabel = document.getElementById('exportSepLabel');
+      const exportZipItemLabel = document.getElementById('exportZipItemLabel');
       const applyBatchSettingsBtn = document.getElementById('applyBatchSettingsBtn');
       const exportBatchPngsBtn = document.getElementById('exportBatchPngsBtn');
 
@@ -3385,7 +3394,8 @@ body[data-view="loaded"] .batchbar {
           batchCounter.textContent = '0 / 0';
           batchStrip.innerHTML = '';
           exportZipBtn.classList.add('hidden');
-          clearBatchBtn.classList.add('hidden');
+          exportSepItem.classList.add('hidden');
+          exportZipItem.classList.add('hidden');
           return;
         }
 
@@ -3395,11 +3405,14 @@ body[data-view="loaded"] .batchbar {
 
         document.body.classList.toggle('has-multi-batch', total > 1);
         if (total > 1) {
-          exportZipBtn.classList.remove('hidden');
-          exportZipLabel.innerHTML = `<i class="u-dl-verb">Download </i>ZIP (${total})`;
+          exportSepItem.classList.remove('hidden');
+          exportZipItem.classList.remove('hidden');
+          exportSepLabel.textContent = `All images — separate PNGs (${total})`;
+          exportZipItemLabel.textContent = `All images — one ZIP (${total})`;
           clearBatchBtn.classList.remove('hidden');
         } else {
-          exportZipBtn.classList.add('hidden');
+          exportSepItem.classList.add('hidden');
+          exportZipItem.classList.add('hidden');
           clearBatchBtn.classList.add('hidden');
         }
 
