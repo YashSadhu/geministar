@@ -3396,6 +3396,7 @@ body[data-view="loaded"] .batchbar {
           exportZipBtn.classList.add('hidden');
           exportSepItem.classList.add('hidden');
           exportZipItem.classList.add('hidden');
+          clearBatchBtn.classList.add('hidden');
           return;
         }
 
@@ -4086,18 +4087,38 @@ body[data-view="loaded"] .batchbar {
         }, 'image/png');
       });
 
+      // Shared top-level folder for batch items that carry a relative path
+      // (folder or ZIP import) — keeps the exported archive structured.
+      function commonExportDir(items) {
+        const dirs = items.map((it) => {
+          const rp = String(it.relPath || '');
+          const i = rp.lastIndexOf('/');
+          return i > 0 ? rp.slice(0, i + 1) : '';
+        });
+        if (!dirs.length || dirs.some((d) => !d)) return '';
+        let prefix = dirs[0];
+        for (const d of dirs) {
+          while (prefix && !d.startsWith(prefix)) {
+            const cut = prefix.lastIndexOf('/', prefix.length - 2);
+            prefix = cut > 0 ? prefix.slice(0, cut + 1) : '';
+          }
+        }
+        return prefix;
+      }
+
       exportZipBtn.addEventListener('click', async () => {
         if (batchItems.length === 0) return;
         saveActiveBatchState();
         showToast(`Packing ${batchItems.length} lossless PNGs into ZIP archive…`);
         const entries = [];
         const usedNames = new Set();
+        const dirPrefix = commonExportDir(batchItems);
         for (let i = 0; i < batchItems.length; i++) {
           const it = batchItems[i];
-          let name = `${it.baseName}_sparkless.png`;
+          let name = `${dirPrefix}${it.baseName}_sparkless.png`;
           let counter = 2;
           while (usedNames.has(name)) {
-            name = `${it.baseName}_sparkless_${counter++}.png`;
+            name = `${dirPrefix}${it.baseName}_sparkless_${counter++}.png`;
           }
           usedNames.add(name);
           const u8 = await canvasToUint8Png(it.outCanvas);
