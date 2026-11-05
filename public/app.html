@@ -44,11 +44,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet" />
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
-<link rel="mask-icon" href="assets/favicon-mono.svg" color="#C9C2B4" />
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180" />
-<link rel="manifest" href="assets/site.webmanifest" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="mask-icon" href="/assets/favicon-mono.svg" color="#C9C2B4" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180" />
+<link rel="manifest" href="/assets/site.webmanifest" />
 <link rel="sitemap" type="application/xml" href="sitemap.xml" />
 <script type="application/ld+json">
 {
@@ -949,6 +949,7 @@ body.sheet-open .sheet { transform: translate(-50%, 0); visibility: visible; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .field__label { font-size: 12px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.field__help { margin: -2px 0 0; color: var(--fg-dim); font-size: 11px; line-height: 1.45; }
 .field__value {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -1574,6 +1575,7 @@ body[data-view="loaded"] .batchbar {
   animation: exportmenu-in 0.16s var(--ease);
   box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
+.exportmenu[hidden] { display: none; }
 @keyframes exportmenu-in {
   from { opacity: 0; transform: translateY(6px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -2056,8 +2058,8 @@ body[data-view="loaded"] .batchbar {
   <span class="sheet__grab" aria-hidden="true"></span>
   <header class="sheet__head">
     <div>
-      <h2 class="sheet__title">Advanced calibration</h2>
-      <p class="sheet__sub">Everything below is optional — Sparkless auto-locks the stamp on upload.</p>
+      <h2 class="sheet__title">Image settings</h2>
+      <p class="sheet__sub">Most images are handled automatically. Use these options only when the result needs adjusting.</p>
     </div>
     <button id="sheetClose" class="iconbtn" type="button" aria-label="Close advanced controls">
       <svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" viewBox="0 0 24 24">
@@ -2074,7 +2076,7 @@ body[data-view="loaded"] .batchbar {
         <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
           <path d="M3 12h4l2.5-7 5 14L17 12h4"/>
         </svg>
-        Restoration telemetry
+        What Sparkless found
       </h3>
       <div class="telemetry">
         <div class="telemetry__item telemetry__item--wide">
@@ -2082,7 +2084,7 @@ body[data-view="loaded"] .batchbar {
           <span id="statusText" class="telemetry__v">Exact Reverse-Alpha Active</span>
         </div>
         <div class="telemetry__item">
-          <span class="telemetry__k">Resolution</span>
+          <span class="telemetry__k">Image size</span>
           <span id="metricResolution" class="telemetry__v mono">2048 × 2048 px</span>
         </div>
         <div class="telemetry__item">
@@ -2090,19 +2092,19 @@ body[data-view="loaded"] .batchbar {
           <span id="metricProfileTag" class="telemetry__v">2K Square (1:1) Profile</span>
         </div>
         <div class="telemetry__item">
-          <span class="telemetry__k">Untouched pixels</span>
+          <span class="telemetry__k">Image left unchanged</span>
           <span id="metricIdentical" class="telemetry__v mono is-ok">99.95%</span>
         </div>
         <div class="telemetry__item">
-          <span class="telemetry__k">Restored pixels</span>
+          <span class="telemetry__k">Area cleaned</span>
           <span id="metricMaskPixels" class="telemetry__v mono">2,200 px</span>
         </div>
         <div class="telemetry__item">
-          <span class="telemetry__k">Placement</span>
+          <span class="telemetry__k">Watermark position</span>
           <span id="metricCornerLoc" class="telemetry__v mono">Offset (148, 148) · 56×56</span>
         </div>
         <div class="telemetry__item">
-          <span class="telemetry__k">Match confidence</span>
+          <span class="telemetry__k">Edge cleanup</span>
           <span id="metricSeamScore" class="telemetry__v mono is-slate">99.8% Cleared</span>
         </div>
       </div>
@@ -2117,7 +2119,7 @@ body[data-view="loaded"] .batchbar {
         View
       </h3>
       <label class="switchrow" for="showMaskOverlayToggle">
-        <span>Show mask outline</span>
+        <span>Show cleanup area</span>
         <input id="showMaskOverlayToggle" type="checkbox" checked />
       </label>
       <button id="holdCompareBtn" type="button" class="minibtn minibtn--block">
@@ -2134,22 +2136,23 @@ body[data-view="loaded"] .batchbar {
         <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
           <path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16 2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
         </svg>
-        Mask mode
+        Choose cleanup area
       </h3>
       <div class="row" style="gap:6px;justify-content:flex-start;">
-        <button id="modeAutoBtn" type="button" class="is-active">Corner Target</button>
-        <button id="modeBrushBtn" type="button">Paint Mask</button>
-        <button id="modeEraserBtn" type="button">Erase Mask</button>
+        <button id="modeAutoBtn" type="button" class="is-active" title="Automatically find the watermark in a corner">Auto find</button>
+        <button id="modeBrushBtn" type="button" title="Paint over an area to clean it">Paint area</button>
+        <button id="modeEraserBtn" type="button" title="Remove part of the selected cleanup area">Erase area</button>
       </div>
 
       <div id="brushControlBar" class="hidden stack stack--tight">
         <div class="field">
           <div class="field__head">
-            <span class="field__label">Brush Radius</span>
+            <span class="field__label">Brush size</span>
             <span id="brushSizeVal" class="field__value is-accent">16 px</span>
           </div>
           <input id="brushSizeSlider" type="range" min="4" max="64" value="16" aria-label="Brush radius in pixels" />
         </div>
+        <p class="field__help">Use a larger brush to cover a wider area.</p>
         <button id="clearMaskBtn" type="button" class="minibtn minibtn--block">Reset Mask</button>
       </div>
     </div>
@@ -2158,18 +2161,19 @@ body[data-view="loaded"] .batchbar {
     <div class="card">
       <h3 class="card__title">
         <span class="step">1</span>
-        Stamp alignment
+        Watermark position
       </h3>
 
-      <button id="autoDetectSparkleBtn" type="button" class="minibtn minibtn--block">
+        <button id="autoDetectSparkleBtn" type="button" class="minibtn minibtn--block" title="Find the watermark in the selected corner">
         <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
           <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
         </svg>
-        Auto-Snap Sparkle
+        Find watermark automatically
       </button>
 
       <div class="stack stack--tight">
-        <span class="field__label">Resolution profile</span>
+        <span class="field__label">Image size preset</span>
+        <p class="field__help">Choose the option closest to your image size and shape.</p>
         <div class="grid-2" style="gap:6px;">
           <button type="button" data-preset="2k_png96" class="resPresetBtn is-active-soft">
             <span class="resPresetBtn__title"><span class="resPresetBtn__flag"></span>2K PNG 96×96</span>
@@ -2195,7 +2199,7 @@ body[data-view="loaded"] .batchbar {
       </div>
 
       <div class="stack stack--tight">
-        <span class="field__label">Corner</span>
+        <span class="field__label">Watermark corner</span>
         <div class="grid-2" style="gap:6px;">
           <button type="button" data-corner="br" class="cornerPresetBtn is-active-soft"><span>Bottom-Right</span></button>
           <button type="button" data-corner="bl" class="cornerPresetBtn"><span>Bottom-Left</span></button>
@@ -2212,11 +2216,12 @@ body[data-view="loaded"] .batchbar {
 
     <!-- Geometry -->
     <div class="card">
-      <h3 class="card__title">Stamp geometry</h3>
+      <h3 class="card__title">Cleanup area size and position</h3>
 
+      <p class="field__help">Move the cleanup area closer to or farther from the image edges.</p>
       <div class="field">
         <div class="field__head">
-          <span class="field__label">Matrix Size (S × S)</span>
+          <span class="field__label">Area size</span>
           <span id="boxSizeLabel" class="field__value">56 px</span>
         </div>
         <input id="boxSizeSlider" type="range" min="24" max="120" value="56" aria-label="Stamp matrix size in pixels" />
@@ -2232,7 +2237,7 @@ body[data-view="loaded"] .batchbar {
 
       <div class="field">
         <div class="field__head">
-          <span class="field__label">Right Offset (ox)</span>
+          <span class="field__label">Distance from right edge</span>
           <span class="stepper">
             <button id="nudgeXMinus" type="button" aria-label="Decrease right offset">−1</button>
             <span id="offsetXLabel" class="stepper__value">148</span>
@@ -2244,7 +2249,7 @@ body[data-view="loaded"] .batchbar {
 
       <div class="field">
         <div class="field__head">
-          <span class="field__label">Bottom Offset (oy)</span>
+          <span class="field__label">Distance from bottom edge</span>
           <span class="stepper">
             <button id="nudgeYMinus" type="button" aria-label="Decrease bottom offset">−1</button>
             <span id="offsetYLabel" class="stepper__value">148</span>
@@ -2259,32 +2264,35 @@ body[data-view="loaded"] .batchbar {
     <div class="card">
       <h3 class="card__title">
         <span class="step">2</span>
-        Reverse-alpha &amp; edge polish
+        How the image is repaired
       </h3>
 
       <div class="field">
-        <label for="algoSelect" class="field__label">Restoration mode</label>
+        <label for="algoSelect" class="field__label">Repair method</label>
         <select id="algoSelect" class="select">
-          <option value="exact_unblend">Exact Reverse-Alpha + Bilateral De-Ringing (Zero Line Blur)</option>
-          <option value="pure_unblend">Pure Mathematical Reverse-Alpha Only (No Edge Filter)</option>
-          <option value="harmonic_inpaint">Boundary Harmonic Inpaint (For Solid Opaque Badges)</option>
+          <option value="exact_unblend">Recommended — restore the original pixels</option>
+          <option value="pure_unblend">Restore pixels without edge smoothing</option>
+          <option value="harmonic_inpaint">Fill in a solid, opaque mark</option>
         </select>
+        <p class="field__help">The recommended option works best for most Gemini images.</p>
       </div>
 
       <div class="field">
         <div class="field__head">
-          <span class="field__label">Opacity Gain (k)</span>
+          <span class="field__label">Removal strength</span>
           <span id="alphaStrengthLabel" class="field__value is-ok">100% (α=0.306)</span>
         </div>
         <input id="alphaStrengthSlider" type="range" min="0" max="125" value="100" aria-label="Watermark opacity gain" />
+        <p class="field__help">Usually leave this at 100%. Change it only if the mark is still visible.</p>
       </div>
 
       <div class="field">
         <div class="field__head">
-          <span class="field__label">JPEG De-Ringing</span>
+          <span class="field__label">JPEG edge cleanup</span>
           <span id="deringStrengthLabel" class="field__value">100%</span>
         </div>
         <input id="deringStrengthSlider" type="range" min="0" max="150" value="100" aria-label="Cross-boundary JPEG de-ringing strength" />
+        <p class="field__help">Reduces faint blocky edges around marks in JPEG images.</p>
       </div>
 
       <div class="field" hidden>
@@ -4053,12 +4061,12 @@ body[data-view="loaded"] .batchbar {
       dropZone.addEventListener('dragleave', () => {
         dragOverlay.classList.add('hidden');
       });
-      dropZone.addEventListener('drop', (e) => {
+      dropZone.addEventListener('drop', async (e) => {
         e.preventDefault();
         dragOverlay.classList.add('hidden');
         if (e.dataTransfer && ((e.dataTransfer.files && e.dataTransfer.files.length > 0) || (e.dataTransfer.items && e.dataTransfer.items.length > 0))) {
           const append = document.body.dataset.view === 'loaded' && batchItems.length > 0;
-          handleIncomingFiles(filesFromDataTransferSync(e.dataTransfer), append);
+          handleIncomingFiles(await filesFromDataTransfer(e.dataTransfer), append);
         }
       });
 
@@ -4097,6 +4105,25 @@ body[data-view="loaded"] .batchbar {
         }, 'image/png');
       });
 
+      function setExportMenu(open) {
+        exportMenu.hidden = !open;
+        exportWrap.classList.toggle('open', open);
+        exportMenuBtn.setAttribute('aria-expanded', String(open));
+      }
+      exportMenuBtn.addEventListener('click', () => setExportMenu(exportMenu.hidden));
+      exportCurrentBtn.addEventListener('click', () => { setExportMenu(false); exportBtn.click(); });
+      exportSepItem.addEventListener('click', () => { setExportMenu(false); exportBatchPngsBtn.click(); });
+      exportZipItem.addEventListener('click', () => { setExportMenu(false); exportZipBtn.click(); });
+      document.addEventListener('click', (e) => {
+        if (!exportWrap.contains(e.target)) setExportMenu(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !exportMenu.hidden) {
+          setExportMenu(false);
+          exportMenuBtn.focus();
+        }
+      });
+
       // Shared top-level folder for batch items that carry a relative path
       // (folder or ZIP import) — keeps the exported archive structured.
       function commonExportDir(items) {
@@ -4122,13 +4149,17 @@ body[data-view="loaded"] .batchbar {
         showToast(`Packing ${batchItems.length} lossless PNGs into ZIP archive…`);
         const entries = [];
         const usedNames = new Set();
-        const dirPrefix = commonExportDir(batchItems);
         for (let i = 0; i < batchItems.length; i++) {
           const it = batchItems[i];
-          let name = `${dirPrefix}${it.baseName}_sparkless.png`;
+          const sourcePath = String(it.relPath || it.origName || `${it.baseName}.png`).replace(/\\/g, '/');
+          const pathParts = sourcePath.split('/').filter((part) => part && part !== '.' && part !== '..');
+          const originalName = pathParts.pop() || `${it.baseName}.png`;
+          const parentPath = pathParts.length ? `${pathParts.join('/')}/` : '';
+          const sourceBase = sanitizeBaseName(originalName);
+          let name = `${parentPath}${sourceBase}_sparkless.png`;
           let counter = 2;
           while (usedNames.has(name)) {
-            name = `${dirPrefix}${it.baseName}_sparkless_${counter++}.png`;
+            name = `${parentPath}${sourceBase}_sparkless_${counter++}.png`;
           }
           usedNames.add(name);
           const u8 = await canvasToUint8Png(it.outCanvas);
