@@ -1,4 +1,4 @@
-# Verity — Lossless Gemini Watermark Remover
+# Sparkless — Lossless Gemini Watermark Remover
 # Everything is allowed; the tool is a static page with no user accounts or
 # private routes. The 404 page is excluded so it is not indexed as content.
 
@@ -6,4 +6,4 @@ User-agent: *
 Allow: /
 Disallow: /404.html
 
-Sitemap: https://abinanthan-cg.github.io/verity-watermark-remover/sitemap.xml
+Sitemap: https://geministar.lovable.app/sitemap.xml
