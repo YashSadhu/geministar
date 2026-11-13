@@ -2108,6 +2108,7 @@ body[data-view="loaded"] .batchbar {
           <span id="metricSeamScore" class="telemetry__v mono is-slate">99.8% Cleared</span>
         </div>
       </div>
+      <p class="field__help">“Image left unchanged” shows how much stayed exactly the same. “Edge cleanup” describes how neatly the repaired area blends in.</p>
     </div>
 
     <!-- View options -->
@@ -2152,8 +2153,8 @@ body[data-view="loaded"] .batchbar {
           </div>
           <input id="brushSizeSlider" type="range" min="4" max="64" value="16" aria-label="Brush radius in pixels" />
         </div>
-        <p class="field__help">Use a larger brush to cover a wider area.</p>
-        <button id="clearMaskBtn" type="button" class="minibtn minibtn--block">Reset Mask</button>
+        <p class="field__help">Paint over the part you want cleaned; use a larger brush for a wider area.</p>
+        <button id="clearMaskBtn" type="button" class="minibtn minibtn--block">Clear painted area</button>
       </div>
     </div>
 
@@ -2172,34 +2173,35 @@ body[data-view="loaded"] .batchbar {
       </button>
 
       <div class="stack stack--tight">
-        <span class="field__label">Image size preset</span>
-        <p class="field__help">Choose the option closest to your image size and shape.</p>
+        <span class="field__label">Image type</span>
+        <p class="field__help">Choose the shape closest to your image. Sparkless adjusts the cleanup area to match.</p>
         <div class="grid-2" style="gap:6px;">
           <button type="button" data-preset="2k_png96" class="resPresetBtn is-active-soft">
-            <span class="resPresetBtn__title"><span class="resPresetBtn__flag"></span>2K PNG 96×96</span>
-            <span class="resPresetBtn__meta">S=104 · 164,164 · α=0.502</span>
+            <span class="resPresetBtn__title"><span class="resPresetBtn__flag"></span>Large PNG</span>
+            <span class="resPresetBtn__meta">For larger Gemini marks</span>
           </button>
           <button type="button" data-preset="2k_square" class="resPresetBtn">
-            <span class="resPresetBtn__title">1:1 Square</span>
-            <span class="resPresetBtn__meta">148,148 · S=56</span>
+            <span class="resPresetBtn__title">Square</span>
+            <span class="resPresetBtn__meta">Equal width and height</span>
           </button>
           <button type="button" data-preset="2k_wide" class="resPresetBtn">
-            <span class="resPresetBtn__title">16:9 Landscape</span>
-            <span class="resPresetBtn__meta">141,141 · S=56</span>
+            <span class="resPresetBtn__title">Wide</span>
+            <span class="resPresetBtn__meta">Wider than it is tall</span>
           </button>
           <button type="button" data-preset="2k_tall" class="resPresetBtn">
-            <span class="resPresetBtn__title">9:16 Portrait</span>
-            <span class="resPresetBtn__meta">141,141 · S=56</span>
+            <span class="resPresetBtn__title">Tall</span>
+            <span class="resPresetBtn__meta">Taller than it is wide</span>
           </button>
           <button type="button" data-preset="2k_portrait" class="resPresetBtn">
-            <span class="resPresetBtn__title">3:4 Portrait</span>
-            <span class="resPresetBtn__meta">125,125 · S=56</span>
+            <span class="resPresetBtn__title">Portrait</span>
+            <span class="resPresetBtn__meta">A taller portrait shape</span>
           </button>
         </div>
       </div>
 
       <div class="stack stack--tight">
         <span class="field__label">Watermark corner</span>
+        <p class="field__help">Choose which corner to check. Gemini marks are usually in the bottom-right.</p>
         <div class="grid-2" style="gap:6px;">
           <button type="button" data-corner="br" class="cornerPresetBtn is-active-soft"><span>Bottom-Right</span></button>
           <button type="button" data-corner="bl" class="cornerPresetBtn"><span>Bottom-Left</span></button>
@@ -2209,14 +2211,16 @@ body[data-view="loaded"] .batchbar {
       </div>
 
       <div class="grid-2" style="gap:6px;">
-        <button id="shapeSparkleBtn" type="button" class="is-active">Sparkle Contour</button>
-        <button id="shapeRectBtn" type="button">Corner Badge Box</button>
+        <button id="shapeSparkleBtn" type="button" class="is-active">Star-shaped mark</button>
+        <button id="shapeRectBtn" type="button">Solid corner mark</button>
       </div>
+      <p class="field__help">Choose the star for the usual Gemini mark, or the solid option for a filled-in mark.</p>
     </div>
 
     <!-- Geometry -->
     <div class="card">
       <h3 class="card__title">Cleanup area size and position</h3>
+      <p class="field__help">These controls fine-tune the area Sparkless checks. Auto find is best for most images.</p>
 
       <p class="field__help">Move the cleanup area closer to or farther from the image edges.</p>
       <div class="field">
@@ -2270,9 +2274,9 @@ body[data-view="loaded"] .batchbar {
       <div class="field">
         <label for="algoSelect" class="field__label">Repair method</label>
         <select id="algoSelect" class="select">
-          <option value="exact_unblend">Recommended — restore the original pixels</option>
-          <option value="pure_unblend">Restore pixels without edge smoothing</option>
-          <option value="harmonic_inpaint">Fill in a solid, opaque mark</option>
+          <option value="exact_unblend">Recommended — remove the Gemini star</option>
+          <option value="pure_unblend">Sharper edges — no extra smoothing</option>
+          <option value="harmonic_inpaint">Fill in a solid mark</option>
         </select>
         <p class="field__help">The recommended option works best for most Gemini images.</p>
       </div>
@@ -2610,16 +2614,16 @@ body[data-view="loaded"] .batchbar {
       // Nominal resolution profile lookup for any image dimension
       function getNominalProfile(w, h) {
         if (w === 2048 && h === 2048) {
-          return { S: 56, ox: 148, oy: 148, label: '2K Square (1:1) Profile' };
+          return { S: 56, ox: 148, oy: 148, label: 'Square image' };
         }
         if ((w === 2752 && h === 1536) || (w === 1536 && h === 2752)) {
-          return { S: 56, ox: 141, oy: 141, label: w > h ? '2K Landscape (16:9) Profile' : '2K Portrait (9:16) Profile' };
+          return { S: 56, ox: 141, oy: 141, label: w > h ? 'Wide image' : 'Tall image' };
         }
         const maxD = Math.max(w, h);
         const minD = Math.min(w, h);
         if (maxD >= 1800) {
           const isSq = Math.abs(w - h) < 100;
-          return { S: 56, ox: isSq ? 148 : 141, oy: isSq ? 148 : 141, label: '2K Native Profile' };
+          return { S: 56, ox: isSq ? 148 : 141, oy: isSq ? 148 : 141, label: isSq ? 'Large square image' : 'Large image' };
         }
         // Scaled 1K or custom resolution
         const isSq = Math.abs(w - h) < 80;
@@ -2629,7 +2633,7 @@ body[data-view="loaded"] .batchbar {
         const baseOff = isSq ? 148 : 141;
         const ox = Math.max(24, Math.min(240, Math.round(baseOff * scale)));
         const oy = Math.max(24, Math.min(240, Math.round(baseOff * scale)));
-        return { S, ox, oy, label: `${w}×${h} Scaled Profile` };
+        return { S, ox, oy, label: isSq ? 'Square image' : w > h ? 'Wide image' : 'Tall image' };
       }
 
       // Stamp the exact 56x56 ground-truth Gemini watermark onto srcCtx at (w - ox, h - oy)
@@ -3143,7 +3147,7 @@ body[data-view="loaded"] .batchbar {
           ? `Offset (${state.offsetX}, ${state.offsetY}) · ${state.stampSize}×${state.stampSize}`
           : 'Custom Brush Mask';
         metricSeamScore.textContent = `${state.edgeResidualClearedPct.toFixed(1)}% Cleared`;
-        statusText.textContent = `Exact Reverse-Alpha Active — ${untouchedPct.toFixed(2)}% Pixels Untouched`;
+        statusText.textContent = `Watermark removed · ${untouchedPct.toFixed(2)}% of image unchanged`;
         if (typeof saveActiveBatchState === 'function') saveActiveBatchState();
       }
 
@@ -3496,6 +3500,10 @@ body[data-view="loaded"] .batchbar {
         return Boolean(file && ((file.type && file.type.startsWith('image/')) || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name || '')));
       }
 
+      function shouldIncludeBatchImage(detected, fileCount, appendMode) {
+        return detected || (fileCount === 1 && !appendMode);
+      }
+
       function fileWithRelativePath(file, relPath) {
         try {
           Object.defineProperty(file, '_relPath', { value: String(relPath || file.name), configurable: true });
@@ -3642,6 +3650,7 @@ body[data-view="loaded"] .batchbar {
         }
 
         const startIdx = batchItems.length;
+        let skippedNoWatermark = 0;
         const dropTitleEl = document.getElementById('dropCardTitle');
         const origDropTitle = dropTitleEl ? dropTitleEl.textContent : 'Drop Gemini images here (single or bulk)';
 
@@ -3684,6 +3693,12 @@ body[data-view="loaded"] .batchbar {
             state.corner = 'br';
 
             const res = autoLockAndSolveGain(validFiles.length > 1);
+            if (!shouldIncludeBatchImage(res.detected, validFiles.length, appendMode)) {
+              skippedNoWatermark++;
+              if (dropTitleEl) dropTitleEl.textContent = `No Gemini star in ${file.name} — skipping`;
+              isRestoringBatchItem = false;
+              continue;
+            }
             itemOutCtx.drawImage(outCanvas, 0, 0);
             const cfg = snapshotStateConfig();
             isRestoringBatchItem = false;
@@ -3711,13 +3726,24 @@ body[data-view="loaded"] .batchbar {
         if (dropTitleEl) dropTitleEl.textContent = origDropTitle;
 
         if (batchItems.length > 0) {
-          const targetIdx = Math.min(startIdx, batchItems.length - 1);
-          selectBatchItem(targetIdx);
+          const hasNewImages = batchItems.length > startIdx;
+          const targetIdx = hasNewImages ? Math.min(startIdx, batchItems.length - 1) : activeBatchIdx;
+          if (hasNewImages || activeBatchIdx < 0) selectBatchItem(targetIdx);
           document.body.dataset.view = 'loaded';
-          if (validFiles.length > 1) {
-            const detCount = batchItems.slice(startIdx).filter(it => it.detected).length;
-            showToast(`Locked ${batchItems[targetIdx].config.stampSize}×${batchItems[targetIdx].config.stampSize} stamp at (${batchItems[targetIdx].config.offsetX}, ${batchItems[targetIdx].config.offsetY}) · Batch ${detCount}/${validFiles.length} restored`);
+          if (skippedNoWatermark > 0) {
+            const addedCount = batchItems.length - startIdx;
+            showToast(addedCount > 0
+              ? `${addedCount} image${addedCount === 1 ? '' : 's'} restored · ${skippedNoWatermark} without a Gemini star skipped`
+              : `${skippedNoWatermark} image${skippedNoWatermark === 1 ? '' : 's'} without a Gemini star skipped`);
+          } else if (validFiles.length > 1) {
+            showToast(`${batchItems.length - startIdx} images restored`);
+          } else if (!batchItems[targetIdx].detected) {
+            showToast('No Gemini star found — this image was left unchanged');
           }
+        } else if (skippedNoWatermark > 0) {
+          document.body.dataset.view = 'empty';
+          renderBatchStripUI();
+          showToast('No Gemini star found — images skipped and left unchanged');
         }
       }
 
