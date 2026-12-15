@@ -403,6 +403,38 @@ button { cursor: pointer; }
 
 .topbar__right { display: flex; align-items: center; }
 
+.mode-tabs {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-full);
+  background: rgba(15, 17, 22, 0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+.mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.mode-tab:hover { color: var(--fg); }
+.mode-tab[aria-pressed="true"] { color: var(--ink); background: var(--accent); }
+.mode-tab svg { width: 15px; height: 15px; }
+
 /* Nothing to calibrate until an image is loaded — keep the empty state pure.
    The toggle stays hidden while the empty state shows, then slides in on load. */
 #advancedToggle {
@@ -1887,6 +1919,100 @@ body[data-view="loaded"] .batchbar {
   }
   .bloom span { animation: none; }
 }
+
+/* --------------------------------------------------------------------------
+   12. Video watermark remover
+   -------------------------------------------------------------------------- */
+.video-workspace {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--top-h) + 52px) 24px 82px;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(196, 168, 117, 0.11), transparent 48%),
+    linear-gradient(160deg, #121316 0%, #090a0d 62%, #101113 100%);
+}
+.video-workspace[hidden] { display: none; }
+.video-panel { width: min(940px, 100%); }
+.video-intro { margin: 0 auto 24px; text-align: center; }
+.video-intro__eyebrow { color: var(--accent-hi); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.video-intro h1 { margin: 10px 0 8px; color: var(--fg); font-size: clamp(26px, 4vw, 38px); letter-spacing: -.04em; }
+.video-intro p { margin: 0 auto; max-width: 620px; color: var(--fg-muted); font-size: 14px; line-height: 1.65; }
+.video-card {
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-2xl);
+  background: rgba(24, 26, 31, .76);
+  box-shadow: 0 30px 90px -50px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter: blur(22px) saturate(150%);
+}
+.video-drop {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed rgba(255,255,255,.2);
+  border-radius: var(--r-xl);
+  color: var(--fg-muted);
+  text-align: center;
+}
+.video-drop__icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 13px; background: rgba(255,255,255,.07); color: var(--accent-hi); }
+.video-drop__icon svg { width: 20px; height: 20px; }
+.video-drop strong { color: var(--fg); font-size: 14px; }
+.video-drop small { font-size: 12px; }
+.video-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-full);
+  background: rgba(255,255,255,.07);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform var(--fast) var(--spring), background var(--fast) var(--ease), opacity var(--fast) var(--ease);
+}
+.video-button:hover { background: rgba(255,255,255,.12); }
+.video-button:active { transform: scale(.97); }
+.video-button:disabled { opacity: .48; cursor: not-allowed; }
+.video-button--primary { border-color: transparent; background: var(--accent); color: var(--ink); }
+.video-button--primary:hover { background: var(--accent-hi); }
+.video-button--quiet { border-color: transparent; background: transparent; }
+.video-file-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0; color: var(--fg-muted); font-size: 12px; }
+.video-file-row strong { color: var(--fg); font-weight: 600; }
+.video-preview { display: block; width: 100%; max-height: min(48vh, 500px); margin: 18px 0; border-radius: var(--r-xl); background: #050608; object-fit: contain; }
+.video-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.video-status { flex: 1 1 100%; min-height: 20px; color: var(--fg-muted); font-size: 12px; }
+.video-progress { width: 100%; height: 5px; overflow: hidden; border: 0; border-radius: 8px; background: rgba(255,255,255,.09); accent-color: var(--accent); }
+.video-progress::-webkit-progress-bar { background: rgba(255,255,255,.09); border-radius: 8px; }
+.video-progress::-webkit-progress-value { background: var(--accent); border-radius: 8px; }
+.video-progress::-moz-progress-bar { background: var(--accent); border-radius: 8px; }
+.video-note { margin: 14px 0 0; color: var(--fg-muted); font-size: 11px; line-height: 1.55; }
+.video-download { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; margin-left: auto; padding: 0 16px; border-radius: var(--r-full); background: var(--accent); color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; }
+body[data-mode="video"] #dock,
+body[data-mode="video"] #batchBar,
+body[data-mode="video"] #advancedToggle { display: none !important; }
+@media (max-width: 620px) {
+  .topbar { gap: 8px; }
+  .brand { gap: 7px; }
+  .brand__name { display: none; }
+  .mode-tab { min-height: 32px; padding: 0 10px; font-size: 11px; }
+  .mode-tab svg { display: none; }
+  .video-workspace { padding: calc(var(--top-h) + 48px) 14px 28px; align-items: flex-start; }
+  .video-intro { margin-bottom: 16px; }
+  .video-file-row { align-items: flex-start; flex-direction: column; }
+}
 </style>
 </head>
 
@@ -1906,6 +2032,17 @@ body[data-view="loaded"] .batchbar {
     </span>
     <span class="brand__name">Sparkless</span>
   </div>
+
+  <nav class="mode-tabs" aria-label="Choose a tool">
+    <button id="imagesTab" class="mode-tab" type="button" aria-pressed="true">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+      Images
+    </button>
+    <button id="videoTab" class="mode-tab" type="button" aria-pressed="false">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+      Video
+    </button>
+  </nav>
 
   <div class="topbar__right">
     <button id="advancedToggle" class="iconbtn" type="button" aria-expanded="false" aria-controls="advancedSheet" aria-label="Advanced calibration controls">
@@ -1976,6 +2113,40 @@ body[data-view="loaded"] .batchbar {
     </div>
   </section>
 </main>
+
+<!-- ==================== Video watermark remover ==================== -->
+<section class="video-workspace" id="videoWorkspace" aria-label="Video watermark remover" hidden>
+  <div class="video-panel">
+    <header class="video-intro">
+      <span class="video-intro__eyebrow">Private, on-device processing</span>
+      <h1>Remove the Gemini mark from video</h1>
+      <p>Choose a clip up to 15 seconds. Sparkless checks the opening frames, cleans the corner mark, and keeps the original picture size and sound.</p>
+    </header>
+    <div class="video-card">
+      <input id="videoFileInput" type="file" accept="video/*,.mp4,.mov,.webm,.m4v" class="hidden" />
+      <div class="video-drop" id="videoDrop">
+        <span class="video-drop__icon" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+        <strong>Choose a video to clean</strong>
+        <small>MP4, MOV, or WebM · 15 seconds maximum · full size kept</small>
+        <button id="videoBrowseBtn" class="video-button" type="button">Choose video</button>
+      </div>
+      <video id="videoSource" class="video-preview" controls playsinline preload="metadata" hidden aria-label="Selected video preview"></video>
+      <div id="videoFileRow" class="video-file-row" hidden>
+        <span><strong id="videoFileName"></strong></span>
+        <span id="videoFileDetails"></span>
+        <button id="videoChangeBtn" class="video-button video-button--quiet" type="button">Choose another</button>
+      </div>
+      <div class="video-controls">
+        <p id="videoStatus" class="video-status" role="status" aria-live="polite">Your video stays on this device.</p>
+        <progress id="videoProgress" class="video-progress" value="0" max="100" hidden></progress>
+        <button id="videoProcessBtn" class="video-button video-button--primary" type="button" disabled>Remove Gemini mark</button>
+        <button id="videoCancelBtn" class="video-button" type="button" hidden>Cancel</button>
+        <a id="videoDownloadBtn" class="video-download" href="#" download hidden>Download cleaned video</a>
+      </div>
+      <p class="video-note">The cleaned copy is exported as a high-quality video file. Your uploaded original is never changed. Very high-resolution clips may take longer on older devices.</p>
+    </div>
+  </div>
+</section>
 
 <!-- ==================== Batch Filmstrip Bar ==================== -->
 <div class="batchbar" id="batchBar" aria-label="Batch image queue">
