@@ -2131,6 +2131,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         <button id="videoBrowseBtn" class="video-button" type="button">Choose video</button>
       </div>
       <video id="videoSource" class="video-preview" controls playsinline preload="metadata" hidden aria-label="Selected video preview"></video>
+      <canvas id="videoOutputCanvas" class="video-preview" hidden aria-label="Cleaned video preview"></canvas>
       <div id="videoFileRow" class="video-file-row" hidden>
         <span><strong id="videoFileName"></strong></span>
         <span id="videoFileDetails"></span>
@@ -2143,7 +2144,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         <button id="videoCancelBtn" class="video-button" type="button" hidden>Cancel</button>
         <a id="videoDownloadBtn" class="video-download" href="#" download hidden>Download cleaned video</a>
       </div>
-      <p class="video-note">The cleaned copy is exported as a high-quality video file. Your uploaded original is never changed. Very high-resolution clips may take longer on older devices.</p>
+      <p class="video-note">Exports a high-quality WebM with sound. Your original stays untouched; larger videos can take longer to clean.</p>
     </div>
   </div>
 </section>
@@ -3087,10 +3088,10 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
       }
 
       // Main Lossless Restoration Engine
-      function runLosslessRestoration() {
+      function runLosslessRestoration(sourceImageData) {
         const w = imgWidth;
         const h = imgHeight;
-        const srcImageData = srcCtx.getImageData(0, 0, w, h);
+        const srcImageData = sourceImageData || srcCtx.getImageData(0, 0, w, h);
         const srcData = srcImageData.data;
 
         // 100% bit-for-bit clone of original image pixels
@@ -4556,6 +4557,326 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
       });
 
       // Initialize with Geometric Line Art demo scene showing zero-blur ink line recovery
+      // Video processing stays local: detect the fixed corner mark, then clean only
+      // frames that still match the locked Gemini template before recording WebM.
+      const imagesTab = document.getElementById('imagesTab');
+      const videoTab = document.getElementById('videoTab');
+      const videoWorkspace = document.getElementById('videoWorkspace');
+      const videoInput = document.getElementById('videoFileInput');
+      const videoBrowse = document.getElementById('videoBrowseBtn');
+      const videoChange = document.getElementById('videoChangeBtn');
+      const videoDrop = document.getElementById('videoDrop');
+      const videoSource = document.getElementById('videoSource');
+      const videoOutput = document.getElementById('videoOutputCanvas');
+      const videoFileRow = document.getElementById('videoFileRow');
+      const videoFileName = document.getElementById('videoFileName');
+      const videoFileDetails = document.getElementById('videoFileDetails');
+      const videoProcessBtn = document.getElementById('videoProcessBtn');
+      const videoCancelBtn = document.getElementById('videoCancelBtn');
+      const videoDownloadBtn = document.getElementById('videoDownloadBtn');
+      const videoStatus = document.getElementById('videoStatus');
+      const videoProgress = document.getElementById('videoProgress');
+      const videoOutputCtx = videoOutput.getContext('2d');
+      let selectedVideoFile = null;
+      let selectedVideoUrl = '';
+      let cleanedVideoUrl = '';
+      let videoRecorder = null;
+      let videoRecordingStream = null;
+      let videoSourceStream = null;
+      let videoChunks = [];
+      let videoProcessing = false;
+      let videoCancelled = false;
+      let videoCallbackId = 0;
+      let videoRafId = 0;
+      let videoLastStatusTime = 0;
+
+      function restoreImageWorkspace() {
+        if (batchItems.length && activeBatchIdx >= 0 && batchItems[activeBatchIdx]) {
+          selectBatchItem(activeBatchIdx);
+        } else {
+          generateDemoScene('lineart');
+        }
+      }
+
+      function stopVideoStreams() {
+        [videoRecordingStream, videoSourceStream].forEach(stream => {
+          if (stream) stream.getTracks().forEach(track => track.stop());
+        });
+        videoRecordingStream = null;
+        videoSourceStream = null;
+      }
+
+      function setVideoMode(mode) {
+        const videoMode = mode === 'video';
+        document.body.dataset.mode = videoMode ? 'video' : 'images';
+        videoWorkspace.hidden = !videoMode;
+        videoTab.setAttribute('aria-pressed', String(videoMode));
+        imagesTab.setAttribute('aria-pressed', String(!videoMode));
+        if (!videoMode && videoProcessing) cancelVideoProcessing();
+      }
+
+      function loadVideoFile(file) {
+        if (!file || !file.type.startsWith('video/')) {
+          videoStatus.textContent = 'Choose a supported video file.';
+          return;
+        }
+        if (selectedVideoUrl) URL.revokeObjectURL(selectedVideoUrl);
+        selectedVideoFile = null;
+        videoInput.value = '';
+        videoProcessBtn.disabled = true;
+        videoDownloadBtn.hidden = true;
+        videoOutput.hidden = true;
+        videoSource.hidden = true;
+        videoFileRow.hidden = true;
+        videoDrop.hidden = false;
+        selectedVideoUrl = URL.createObjectURL(file);
+        videoSource.src = selectedVideoUrl;
+        videoSource.load();
+        videoStatus.textContent = 'Opening video on this device…';
+        const onMetadata = () => {
+          videoSource.removeEventListener('loadedmetadata', onMetadata);
+          const duration = videoSource.duration;
+          if (!Number.isFinite(duration) || duration <= 0) {
+            videoStatus.textContent = 'This video could not be read. Try MP4 or WebM.';
+            return;
+          }
+          if (duration > 15) {
+            videoSource.pause();
+            videoSource.removeAttribute('src');
+            videoSource.load();
+            URL.revokeObjectURL(selectedVideoUrl);
+            selectedVideoUrl = '';
+            videoStatus.textContent = 'This video is longer than 15 seconds. Choose a shorter clip.';
+            return;
+          }
+          selectedVideoFile = file;
+          videoDrop.hidden = true;
+          videoSource.hidden = false;
+          videoFileRow.hidden = false;
+          videoFileName.textContent = file.name;
+          videoFileDetails.textContent = `${videoSource.videoWidth} × ${videoSource.videoHeight} · ${duration.toFixed(1)} seconds`;
+          videoProcessBtn.disabled = false;
+          videoStatus.textContent = 'Ready. The video stays on this device.';
+        };
+        videoSource.addEventListener('loadedmetadata', onMetadata, { once: true });
+        videoSource.addEventListener('error', () => {
+          videoStatus.textContent = 'This video format cannot be opened in this browser. Try MP4 or WebM.';
+        }, { once: true });
+      }
+
+      function frameDetectionScore(frameImageData) {
+        const tables = getStampTables(state.stampSize);
+        return computeBoundedLogAlphaScore(frameImageData.data, imgWidth, imgHeight, state.offsetX, state.offsetY, tables);
+      }
+
+      function cleanVideoFrame() {
+        const w = videoSource.videoWidth;
+        const h = videoSource.videoHeight;
+        srcCtx.drawImage(videoSource, 0, 0, w, h);
+        const frameImageData = srcCtx.getImageData(0, 0, w, h);
+        if (frameDetectionScore(frameImageData) >= 18) runLosslessRestoration(frameImageData);
+        else outCtx.putImageData(frameImageData, 0, 0);
+        videoOutputCtx.drawImage(outCanvas, 0, 0, w, h);
+      }
+
+      function completeVideoRecording() {
+        videoProcessing = false;
+        videoCancelBtn.hidden = true;
+        videoProcessBtn.disabled = !selectedVideoFile;
+        videoProgress.hidden = true;
+        videoSource.pause();
+        stopVideoStreams();
+        restoreImageWorkspace();
+        if (videoCancelled) {
+          videoStatus.textContent = 'Canceled. Your original video is unchanged.';
+          videoCancelled = false;
+          return;
+        }
+        const mimeType = videoRecorder && videoRecorder.mimeType ? videoRecorder.mimeType : 'video/webm';
+        const blob = new Blob(videoChunks, { type: mimeType });
+        videoChunks = [];
+        if (!blob.size) {
+          videoStatus.textContent = 'The video could not be exported. Please try again.';
+          return;
+        }
+        if (cleanedVideoUrl) URL.revokeObjectURL(cleanedVideoUrl);
+        cleanedVideoUrl = URL.createObjectURL(blob);
+        const baseName = (selectedVideoFile ? selectedVideoFile.name : 'video').replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '_');
+        videoDownloadBtn.href = cleanedVideoUrl;
+        videoDownloadBtn.download = `${baseName}_sparkless.webm`;
+        videoDownloadBtn.hidden = false;
+        videoOutput.hidden = false;
+        videoSource.hidden = true;
+        videoProgress.value = 100;
+        videoStatus.textContent = 'Done. Your cleaned video is ready to download.';
+      }
+
+      function stopVideoRecording(cancelled) {
+        videoCancelled = cancelled;
+        videoProcessing = false;
+        if (videoCallbackId && videoSource.cancelVideoFrameCallback) videoSource.cancelVideoFrameCallback(videoCallbackId);
+        if (videoRafId) cancelAnimationFrame(videoRafId);
+        videoCallbackId = 0;
+        videoRafId = 0;
+        videoSource.pause();
+        if (videoRecorder && videoRecorder.state !== 'inactive') {
+          videoRecorder.stop();
+        } else {
+          videoChunks = [];
+          videoCancelBtn.hidden = true;
+          videoProgress.hidden = true;
+          videoProcessBtn.disabled = !selectedVideoFile;
+          stopVideoStreams();
+          restoreImageWorkspace();
+          videoOutput.hidden = true;
+          videoSource.hidden = false;
+          videoStatus.textContent = cancelled ? 'Canceled. Your original video is unchanged.' : 'The video could not be exported.';
+          videoCancelled = false;
+        }
+      }
+
+      function cancelVideoProcessing() {
+        if (videoProcessing) stopVideoRecording(true);
+      }
+
+      function scheduleVideoFrame() {
+        if (!videoProcessing) return;
+        if (typeof videoSource.requestVideoFrameCallback === 'function') {
+          videoCallbackId = videoSource.requestVideoFrameCallback(processVideoFrame);
+        } else {
+          videoRafId = requestAnimationFrame(processVideoFrame);
+        }
+      }
+
+      function processVideoFrame() {
+        if (!videoProcessing) return;
+        try {
+          if (videoSource.readyState >= 2 && videoSource.videoWidth && videoSource.videoHeight) cleanVideoFrame();
+          const duration = videoSource.duration || 1;
+          videoProgress.value = Math.min(99, (videoSource.currentTime / duration) * 100);
+          if (videoSource.currentTime - videoLastStatusTime >= 0.75) {
+            videoLastStatusTime = videoSource.currentTime;
+            videoStatus.textContent = `Cleaning video… ${Math.round(videoProgress.value)}%`;
+          }
+          if (videoSource.ended || videoSource.currentTime >= duration) {
+            videoStatus.textContent = 'Finishing high-quality video…';
+            videoProcessing = false;
+            if (videoRecorder && videoRecorder.state !== 'inactive') videoRecorder.stop();
+            return;
+          }
+          scheduleVideoFrame();
+        } catch (error) {
+          console.error('Video frame cleanup failed:', error);
+          stopVideoRecording(true);
+          videoStatus.textContent = 'This video is too demanding for this device. Try a shorter or smaller clip.';
+        }
+      }
+
+      async function startVideoProcessing() {
+        if (!selectedVideoFile || videoProcessing) return;
+        const w = videoSource.videoWidth;
+        const h = videoSource.videoHeight;
+        if (!w || !h || videoSource.duration > 15) {
+          videoStatus.textContent = 'Choose a readable video up to 15 seconds long.';
+          return;
+        }
+        const captureSource = videoSource.captureStream || videoSource.mozCaptureStream;
+        if (typeof MediaRecorder === 'undefined' || !videoOutput.captureStream || !captureSource) {
+          videoStatus.textContent = 'Video export is not supported in this browser. Try the latest Chrome or Edge.';
+          return;
+        }
+
+        videoProcessing = true;
+        videoCancelled = false;
+        videoChunks = [];
+        videoProcessBtn.disabled = true;
+        videoCancelBtn.hidden = false;
+        videoProgress.hidden = false;
+        videoProgress.value = 0;
+        videoDownloadBtn.hidden = true;
+        videoOutput.width = w;
+        videoOutput.height = h;
+        videoOutput.hidden = false;
+        videoSource.hidden = true;
+        videoStatus.textContent = 'Finding the Gemini mark in the first frame…';
+
+        try {
+          imgWidth = w;
+          imgHeight = h;
+          srcCanvas.width = w;
+          srcCanvas.height = h;
+          outCanvas.width = w;
+          outCanvas.height = h;
+          displayCanvas.width = w;
+          displayCanvas.height = h;
+          state.toolMode = 'auto';
+          state.algo = 'exact_unblend';
+          state.corner = 'br';
+          state.gainK = 1;
+          brushMaskBuffer = null;
+          videoSource.currentTime = 0;
+          srcCtx.drawImage(videoSource, 0, 0, w, h);
+          const detection = autoLockAndSolveGain(true);
+          if (!detection.detected) {
+            throw new Error('No Gemini mark was found in the opening frame. The video was not changed.');
+          }
+          videoOutputCtx.drawImage(outCanvas, 0, 0, w, h);
+
+          videoSourceStream = captureSource.call(videoSource);
+          const frameRate = 30;
+          videoRecordingStream = videoOutput.captureStream(frameRate);
+          videoSourceStream.getAudioTracks().forEach(track => videoRecordingStream.addTrack(track));
+          const preferredType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+            ? 'video/webm;codecs=vp9,opus'
+            : MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+              ? 'video/webm;codecs=vp8,opus'
+              : 'video/webm';
+          const bitrate = Math.max(12_000_000, Math.min(50_000_000, w * h * frameRate * 0.2));
+          videoRecorder = new MediaRecorder(videoRecordingStream, { mimeType: preferredType, videoBitsPerSecond: bitrate, audioBitsPerSecond: 256_000 });
+          videoRecorder.ondataavailable = event => { if (event.data && event.data.size) videoChunks.push(event.data); };
+          videoRecorder.onstop = completeVideoRecording;
+          videoRecorder.onerror = () => stopVideoRecording(true);
+          videoSource.currentTime = 0;
+          videoLastStatusTime = 0;
+          videoRecorder.start(500);
+          await videoSource.play();
+          videoStatus.textContent = 'Cleaning video… 0%';
+          scheduleVideoFrame();
+        } catch (error) {
+          console.error('Could not start video cleanup:', error);
+          videoProcessing = false;
+          if (videoRecorder && videoRecorder.state !== 'inactive') videoRecorder.stop();
+          else {
+            stopVideoStreams();
+            restoreImageWorkspace();
+            videoCancelBtn.hidden = true;
+            videoProgress.hidden = true;
+            videoProcessBtn.disabled = !selectedVideoFile;
+            videoOutput.hidden = true;
+            videoSource.hidden = false;
+            videoStatus.textContent = error instanceof Error ? error.message : 'Could not clean this video. Try a shorter clip.';
+          }
+        }
+      }
+
+      imagesTab.addEventListener('click', () => setVideoMode('images'));
+      videoTab.addEventListener('click', () => setVideoMode('video'));
+      videoBrowse.addEventListener('click', () => videoInput.click());
+      videoChange.addEventListener('click', () => videoInput.click());
+      videoInput.addEventListener('change', () => {
+        const file = videoInput.files && videoInput.files[0];
+        if (file) loadVideoFile(file);
+      });
+      videoProcessBtn.addEventListener('click', startVideoProcessing);
+      videoCancelBtn.addEventListener('click', cancelVideoProcessing);
+      videoDrop.addEventListener('dragover', event => { event.preventDefault(); });
+      videoDrop.addEventListener('drop', event => {
+        event.preventDefault();
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (file) loadVideoFile(file);
+      });
+
+      generateDemoScene('lineart');
       generateDemoScene('lineart');
     })();
   </script>
