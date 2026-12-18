@@ -4589,6 +4589,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
       let videoCallbackId = 0;
       let videoRafId = 0;
       let videoLastStatusTime = 0;
+      let videoFailureMessage = '';
 
       function restoreImageWorkspace() {
         if (batchItems.length && activeBatchIdx >= 0 && batchItems[activeBatchIdx]) {
@@ -4616,7 +4617,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
       }
 
       function loadVideoFile(file) {
-        if (!file || !file.type.startsWith('video/')) {
+        if (!file || (!file.type.startsWith('video/') && !/\.(mp4|mov|webm|m4v)$/i.test(file.name))) {
           videoStatus.textContent = 'Choose a supported video file.';
           return;
         }
@@ -4664,6 +4665,25 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         }, { once: true });
       }
 
+      function seekVideoToStart() {
+        if (videoSource.currentTime <= 0.001) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+          const cleanUp = () => {
+            videoSource.removeEventListener('seeked', onSeeked);
+            videoSource.removeEventListener('error', onError);
+          };
+          const onSeeked = () => { cleanUp(); resolve(); };
+          const onError = () => { cleanUp(); reject(new Error('This video could not be read. Try MP4 or WebM.')); };
+          videoSource.addEventListener('seeked', onSeeked, { once: true });
+          videoSource.addEventListener('error', onError, { once: true });
+          videoSource.currentTime = 0;
+          if (!videoSource.seeking && videoSource.currentTime <= 0.001) {
+            cleanUp();
+            resolve();
+          }
+        });
+      }
+
       function frameDetectionScore(frameImageData) {
         const tables = getStampTables(state.stampSize);
         return computeBoundedLogAlphaScore(frameImageData.data, imgWidth, imgHeight, state.offsetX, state.offsetY, tables);
@@ -4682,13 +4702,15 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
       function completeVideoRecording() {
         videoProcessing = false;
         videoCancelBtn.hidden = true;
+        videoChange.disabled = false;
         videoProcessBtn.disabled = !selectedVideoFile;
         videoProgress.hidden = true;
         videoSource.pause();
         stopVideoStreams();
         restoreImageWorkspace();
         if (videoCancelled) {
-          videoStatus.textContent = 'Canceled. Your original video is unchanged.';
+          videoStatus.textContent = videoFailureMessage || 'Canceled. Your original video is unchanged.';
+          videoFailureMessage = '';
           videoCancelled = false;
           return;
         }
@@ -4724,13 +4746,15 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         } else {
           videoChunks = [];
           videoCancelBtn.hidden = true;
+          videoChange.disabled = false;
           videoProgress.hidden = true;
           videoProcessBtn.disabled = !selectedVideoFile;
           stopVideoStreams();
           restoreImageWorkspace();
           videoOutput.hidden = true;
           videoSource.hidden = false;
-          videoStatus.textContent = cancelled ? 'Canceled. Your original video is unchanged.' : 'The video could not be exported.';
+          videoStatus.textContent = videoFailureMessage || (cancelled ? 'Canceled. Your original video is unchanged.' : 'The video could not be exported.');
+          videoFailureMessage = '';
           videoCancelled = false;
         }
       }
@@ -4788,8 +4812,10 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
 
         videoProcessing = true;
         videoCancelled = false;
+        videoFailureMessage = '';
         videoChunks = [];
         videoProcessBtn.disabled = true;
+        videoChange.disabled = true;
         videoCancelBtn.hidden = false;
         videoProgress.hidden = false;
         videoProgress.value = 0;
@@ -4801,6 +4827,8 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         videoStatus.textContent = 'Finding the Gemini mark in the first frame…';
 
         try {
+          videoSource.pause();
+          await seekVideoToStart();
           imgWidth = w;
           imgHeight = h;
           srcCanvas.width = w;
@@ -4814,7 +4842,6 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
           state.corner = 'br';
           state.gainK = 1;
           brushMaskBuffer = null;
-          videoSource.currentTime = 0;
           srcCtx.drawImage(videoSource, 0, 0, w, h);
           const detection = autoLockAndSolveGain(true);
           if (!detection.detected) {
@@ -4835,7 +4862,10 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
           videoRecorder = new MediaRecorder(videoRecordingStream, { mimeType: preferredType, videoBitsPerSecond: bitrate, audioBitsPerSecond: 256_000 });
           videoRecorder.ondataavailable = event => { if (event.data && event.data.size) videoChunks.push(event.data); };
           videoRecorder.onstop = completeVideoRecording;
-          videoRecorder.onerror = () => stopVideoRecording(true);
+          videoRecorder.onerror = () => {
+            videoFailureMessage = 'Video export failed. Try a shorter clip or a more recent browser.';
+            stopVideoRecording(true);
+          };
           videoSource.currentTime = 0;
           videoLastStatusTime = 0;
           videoRecorder.start(500);
@@ -4844,17 +4874,22 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
           scheduleVideoFrame();
         } catch (error) {
           console.error('Could not start video cleanup:', error);
-          videoProcessing = false;
-          if (videoRecorder && videoRecorder.state !== 'inactive') videoRecorder.stop();
+          const message = error instanceof Error ? error.message : 'Could not clean this video. Try a shorter clip.';
+          if (videoRecorder && videoRecorder.state !== 'inactive') {
+            videoFailureMessage = message;
+            stopVideoRecording(true);
+          }
           else {
+            videoProcessing = false;
             stopVideoStreams();
             restoreImageWorkspace();
             videoCancelBtn.hidden = true;
+            videoChange.disabled = false;
             videoProgress.hidden = true;
             videoProcessBtn.disabled = !selectedVideoFile;
             videoOutput.hidden = true;
             videoSource.hidden = false;
-            videoStatus.textContent = error instanceof Error ? error.message : 'Could not clean this video. Try a shorter clip.';
+            videoStatus.textContent = message;
           }
         }
       }
