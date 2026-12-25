@@ -1937,6 +1937,7 @@ body[data-view="loaded"] .batchbar {
     linear-gradient(160deg, #121316 0%, #090a0d 62%, #101113 100%);
 }
 .video-workspace[hidden] { display: none; }
+.video-workspace [hidden] { display: none !important; }
 .video-panel { width: min(940px, 100%); }
 .video-intro { margin: 0 auto 24px; text-align: center; }
 .video-intro__eyebrow { color: var(--accent-hi); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
@@ -2120,17 +2121,17 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
     <header class="video-intro">
       <span class="video-intro__eyebrow">Private, on-device processing</span>
       <h1>Remove the Gemini mark from video</h1>
-      <p>Choose a clip up to 15 seconds. Sparkless checks the opening frames, cleans the corner mark, and keeps the original picture size and sound.</p>
+      <p>Choose a clip. Sparkless checks the opening frames, cleans the corner mark, and keeps the original picture size and sound.</p>
     </header>
     <div class="video-card">
       <input id="videoFileInput" type="file" accept="video/*,.mp4,.mov,.webm,.m4v" class="hidden" />
       <div class="video-drop" id="videoDrop">
         <span class="video-drop__icon" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
         <strong>Choose a video to clean</strong>
-        <small>MP4, MOV, or WebM · 15 seconds maximum · full size kept</small>
+        <small>MP4, MOV, or WebM · full size kept</small>
         <button id="videoBrowseBtn" class="video-button" type="button">Choose video</button>
       </div>
-      <video id="videoSource" class="video-preview" controls playsinline preload="metadata" hidden aria-label="Selected video preview"></video>
+      <video id="videoSource" class="video-preview" controls playsinline preload="auto" hidden aria-label="Selected video preview"></video>
       <canvas id="videoOutputCanvas" class="video-preview" hidden aria-label="Cleaned video preview"></canvas>
       <div id="videoFileRow" class="video-file-row" hidden>
         <span><strong id="videoFileName"></strong></span>
@@ -2144,7 +2145,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         <button id="videoCancelBtn" class="video-button" type="button" hidden>Cancel</button>
         <a id="videoDownloadBtn" class="video-download" href="#" download hidden>Download cleaned video</a>
       </div>
-      <p class="video-note">Exports a high-quality WebM with sound. Your original stays untouched; larger videos can take longer to clean.</p>
+      <p class="video-note">Exports MP4 or WebM with sound. Your original stays untouched; larger videos can take longer to clean.</p>
     </div>
   </div>
 </section>
@@ -2175,7 +2176,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
   <input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.zip" class="hidden" />
 
   <div class="exportwrap" id="exportWrap">
-    <button id="exportMenuBtn" type="button" class="dockbtn dockbtn--primary" aria-haspopup="true" aria-expanded="false" aria-controls="exportMenu" title="Export restored image(s)" aria-label="Export — current PNG, separate PNGs, or one ZIP archive">
+    <button id="exportMenuBtn" type="button" class="dockbtn dockbtn--primary" aria-haspopup="true" aria-expanded="false" aria-controls="exportMenu" title="Export restored image(s)" aria-label="Export — current PNG, separate files, or one ZIP archive">
       <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
         <path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/>
         <path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>
@@ -2188,11 +2189,11 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
     <div class="exportmenu glass" id="exportMenu" role="menu" aria-label="Export options" hidden>
       <button id="exportCurrentBtn" type="button" class="exportmenu__item" role="menuitem">
         <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
-        <span><span class="exportmenu__t">Current image — PNG</span><span class="exportmenu__s">Lossless download of the image on screen</span></span>
+        <span><span class="exportmenu__t">Current image</span><span class="exportmenu__s">Download the image on screen</span></span>
       </button>
       <button id="exportSepItem" type="button" class="exportmenu__item hidden" role="menuitem">
         <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h9a3 3 0 0 0 3-3V8"/></svg>
-        <span><span class="exportmenu__t" id="exportSepLabel">All images — separate PNGs</span><span class="exportmenu__s">Each image downloads as its own file</span></span>
+        <span><span class="exportmenu__t" id="exportSepLabel">All images — separate files</span><span class="exportmenu__s">Each image downloads as its own file</span></span>
       </button>
       <button id="exportZipItem" type="button" class="exportmenu__item exportmenu__item--accent hidden" role="menuitem">
         <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
@@ -2505,7 +2506,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
           <path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>
         </svg>
-        Download Separate PNGs
+        Download Separate Images
       </button>
     </div>
 
@@ -3446,6 +3447,27 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
       let activeBatchIdx = -1;
       let isRestoringBatchItem = false;
 
+      function outputName(filename, extension) {
+        const dot = filename.lastIndexOf('.');
+        const stem = dot > 0 ? filename.slice(0, dot) : filename;
+        const original = dot > 0 ? filename.slice(dot + 1) : '';
+        const suffix = original.toLowerCase() === extension ? original : extension;
+        return stem + ' geministar.' + suffix;
+      }
+
+      function imageFormat(filename) {
+        const ext = filename.split('.').pop().toLowerCase();
+        if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+        return ext === 'webp' ? 'image/webp' : 'image/png';
+      }
+
+      function imageName(filename, blob) {
+        const ext = blob.type === 'image/jpeg'
+          ? (/\.jpeg$/i.test(filename) ? 'jpeg' : 'jpg')
+          : blob.type === 'image/webp' ? 'webp' : 'png';
+        return outputName(filename, ext);
+      }
+
       function sanitizeBaseName(filename) {
         const raw = (filename || 'gemini_image').replace(/\.[^/.]+$/, '');
         return raw.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^_+|_+$/g, '') || 'gemini_image';
@@ -3592,7 +3614,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         if (total > 1) {
           exportSepItem.classList.remove('hidden');
           exportZipItem.classList.remove('hidden');
-          exportSepLabel.textContent = `All images — separate PNGs (${total})`;
+          exportSepLabel.textContent = `All images — separate files (${total})`;
           exportZipItemLabel.textContent = `All images — one ZIP (${total})`;
           clearBatchBtn.classList.remove('hidden');
         } else {
@@ -3799,7 +3821,12 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         const expanded = [];
         for (const file of Array.from(inputFiles || [])) {
           if (/\.zip$/i.test(file.name || '')) {
-            try { expanded.push(...await extractZipImages(file)); }
+            try {
+              for (const image of await extractZipImages(file)) {
+                image.archiveName = file.name;
+                expanded.push(image);
+              }
+            }
             catch (error) { console.error('ZIP import failed:', error); showToast(error.message || 'Could not open that ZIP file'); }
           } else if (isImageFile(file)) {
             expanded.push(fileWithRelativePath(file, file._relPath || file.webkitRelativePath || file.name));
@@ -3877,6 +3904,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
 
             batchItems.push({
               id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              archiveName: file.archiveName,
               origName: file.name || `image_${batchItems.length + 1}.png`,
               baseName: sanitizeBaseName(file.name || `image_${batchItems.length + 1}`),
               relPath: file._relPath || file.webkitRelativePath || file.name || '',
@@ -4022,16 +4050,12 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
       }
 
-      function canvasToUint8Png(canvasEl) {
-        return new Promise((resolve) => {
-          canvasEl.toBlob(async (blob) => {
-            if (!blob) {
-              resolve(new Uint8Array(0));
-              return;
-            }
-            const buf = await blob.arrayBuffer();
-            resolve(new Uint8Array(buf));
-          }, 'image/png');
+      function encodeImage(canvasEl, filename) {
+        return new Promise((resolve, reject) => {
+          canvasEl.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error('Image export failed'));
+          }, imageFormat(filename), 1);
         });
       }
 
@@ -4424,21 +4448,19 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
 
       exportBtn.addEventListener('click', () => {
         const activeItem = batchItems[activeBatchIdx];
-        const dlName = activeItem
-          ? `${activeItem.baseName}_sparkless.png`
-          : `sparkless_lossless_${imgWidth}x${imgHeight}.png`;
+        const filename = activeItem?.origName || 'image.png';
         outCanvas.toBlob((blob) => {
           if (!blob) return;
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = dlName;
+          a.download = imageName(filename, blob);
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(url), 1000);
           showToast(`Exported ${dlName} (${imgWidth}×${imgHeight} px)`);
-        }, 'image/png');
+        }, imageFormat(filename), 1);
       });
 
       function setExportMenu(open) {
@@ -4482,7 +4504,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
       exportZipBtn.addEventListener('click', async () => {
         if (batchItems.length === 0) return;
         saveActiveBatchState();
-        showToast(`Packing ${batchItems.length} lossless PNGs into ZIP archive…`);
+        showToast(`Packing ${batchItems.length} images into ZIP archive…`);
         const entries = [];
         const usedNames = new Set();
         for (let i = 0; i < batchItems.length; i++) {
@@ -4491,26 +4513,28 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
           const pathParts = sourcePath.split('/').filter((part) => part && part !== '.' && part !== '..');
           const originalName = pathParts.pop() || `${it.baseName}.png`;
           const parentPath = pathParts.length ? `${pathParts.join('/')}/` : '';
-          const sourceBase = sanitizeBaseName(originalName);
-          let name = `${parentPath}${sourceBase}_sparkless.png`;
+          const blob = await encodeImage(it.outCanvas, originalName);
+          const leaf = imageName(originalName, blob);
+          let name = parentPath + leaf;
           let counter = 2;
           while (usedNames.has(name)) {
-            name = `${parentPath}${sourceBase}_sparkless_${counter++}.png`;
+            name = parentPath + counter++ + '/' + leaf;
           }
           usedNames.add(name);
-          const u8 = await canvasToUint8Png(it.outCanvas);
-          entries.push({ name, data: u8 });
+          entries.push({ name, data: new Uint8Array(await blob.arrayBuffer()) });
         }
         const zipBlob = buildZipBlob(entries);
         const url = URL.createObjectURL(zipBlob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `sparkless_lossless_${batchItems.length}_images.zip`;
+        const archive = batchItems[0].archiveName;
+        a.download = archive && batchItems.every(item => item.archiveName === archive)
+          ? outputName(archive, 'zip') : 'images geministar.zip';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 2000);
-        showToast(`Exported ZIP archive (${batchItems.length} lossless PNGs)`);
+        showToast(`Exported ZIP archive (${batchItems.length} images)`);
       });
 
       exportBatchPngsBtn.addEventListener('click', async () => {
@@ -4527,17 +4551,17 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `${it.baseName}_sparkless.png`;
+                a.download = imageName(it.origName, blob);
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
               }
               setTimeout(resolve, 140);
-            }, 'image/png');
+            }, imageFormat(it.origName), 1);
           });
         }
-        showToast(`Downloaded ${batchItems.length} separate PNG files`);
+        showToast(`Downloaded ${batchItems.length} separate images`);
       });
 
       applyBatchSettingsBtn.addEventListener('click', () => {
@@ -4558,7 +4582,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
 
       // Initialize with Geometric Line Art demo scene showing zero-blur ink line recovery
       // Video processing stays local: detect the fixed corner mark, then clean only
-      // frames that still match the locked Gemini template before recording WebM.
+      // frames that still match the locked Gemini template before recording the output.
       const imagesTab = document.getElementById('imagesTab');
       const videoTab = document.getElementById('videoTab');
       const videoWorkspace = document.getElementById('videoWorkspace');
@@ -4635,21 +4659,13 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         videoSource.load();
         videoStatus.textContent = 'Opening video on this device…';
         const onMetadata = () => {
-          videoSource.removeEventListener('loadedmetadata', onMetadata);
+          videoSource.removeEventListener('loadeddata', onMetadata);
           const duration = videoSource.duration;
           if (!Number.isFinite(duration) || duration <= 0) {
             videoStatus.textContent = 'This video could not be read. Try MP4 or WebM.';
             return;
           }
-          if (duration > 15) {
-            videoSource.pause();
-            videoSource.removeAttribute('src');
-            videoSource.load();
-            URL.revokeObjectURL(selectedVideoUrl);
-            selectedVideoUrl = '';
-            videoStatus.textContent = 'This video is longer than 15 seconds. Choose a shorter clip.';
-            return;
-          }
+
           selectedVideoFile = file;
           videoDrop.hidden = true;
           videoSource.hidden = false;
@@ -4659,7 +4675,7 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
           videoProcessBtn.disabled = false;
           videoStatus.textContent = 'Ready. The video stays on this device.';
         };
-        videoSource.addEventListener('loadedmetadata', onMetadata, { once: true });
+        videoSource.addEventListener('loadeddata', onMetadata, { once: true });
         videoSource.addEventListener('error', () => {
           videoStatus.textContent = 'This video format cannot be opened in this browser. Try MP4 or WebM.';
         }, { once: true });
@@ -4723,9 +4739,9 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         }
         if (cleanedVideoUrl) URL.revokeObjectURL(cleanedVideoUrl);
         cleanedVideoUrl = URL.createObjectURL(blob);
-        const baseName = (selectedVideoFile ? selectedVideoFile.name : 'video').replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '_');
+        const extension = mimeType.startsWith('video/mp4') ? 'mp4' : 'webm';
         videoDownloadBtn.href = cleanedVideoUrl;
-        videoDownloadBtn.download = `${baseName}_sparkless.webm`;
+        videoDownloadBtn.download = outputName(selectedVideoFile.name, extension);
         videoDownloadBtn.hidden = false;
         videoOutput.hidden = false;
         videoSource.hidden = true;
@@ -4800,8 +4816,8 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         if (!selectedVideoFile || videoProcessing) return;
         const w = videoSource.videoWidth;
         const h = videoSource.videoHeight;
-        if (!w || !h || videoSource.duration > 15) {
-          videoStatus.textContent = 'Choose a readable video up to 15 seconds long.';
+        if (!w || !h || !Number.isFinite(videoSource.duration)) {
+          videoStatus.textContent = 'Choose a readable video.';
           return;
         }
         const captureSource = videoSource.captureStream || videoSource.mozCaptureStream;
@@ -4853,11 +4869,12 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
           const frameRate = 30;
           videoRecordingStream = videoOutput.captureStream(frameRate);
           videoSourceStream.getAudioTracks().forEach(track => videoRecordingStream.addTrack(track));
-          const preferredType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
-            ? 'video/webm;codecs=vp9,opus'
-            : MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
-              ? 'video/webm;codecs=vp8,opus'
-              : 'video/webm';
+          const mp4 = 'video/mp4;codecs=avc1.42E01E,mp4a.40.2';
+          const webm = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+          const formats = /\.webm$/i.test(selectedVideoFile.name)
+            ? [...webm, 'video/mp4'] : ['video/mp4', mp4, ...webm];
+          const preferredType = formats.find(type => MediaRecorder.isTypeSupported(type));
+          if (!preferredType) throw new Error('This browser cannot record MP4 or WebM.');
           const bitrate = Math.max(12_000_000, Math.min(50_000_000, w * h * frameRate * 0.2));
           videoRecorder = new MediaRecorder(videoRecordingStream, { mimeType: preferredType, videoBitsPerSecond: bitrate, audioBitsPerSecond: 256_000 });
           videoRecorder.ondataavailable = event => { if (event.data && event.data.size) videoChunks.push(event.data); };
@@ -4894,6 +4911,14 @@ body[data-mode="video"] #advancedToggle { display: none !important; }
         }
       }
 
+      videoSource.addEventListener('ended', () => {
+        if (videoProcessing) stopVideoRecording(false);
+      });
+      videoSource.addEventListener('error', () => {
+        if (!videoProcessing) return;
+        videoFailureMessage = 'Video decoding failed.';
+        stopVideoRecording(true);
+      });
       imagesTab.addEventListener('click', () => setVideoMode('images'));
       videoTab.addEventListener('click', () => setVideoMode('video'));
       videoBrowse.addEventListener('click', () => videoInput.click());
